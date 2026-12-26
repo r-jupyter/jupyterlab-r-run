@@ -19,8 +19,8 @@ You need both:
 
 ## Anticipated design
 
-- **Announce `r-jupyter.run`** through
-  [jupyterlab-frontend-capabilities](https://github.com/r-jupyter/jupyterlab-frontend-capabilities),
+- **Announce `r-jupyter.run`** to kernels, by the
+  [frontend capabilities protocol](https://github.com/r-jupyter/hera/blob/main/PROTOCOL.md),
   so that R turns on cli's run links only when something handles them.
 - **Show what runs.** In a notebook, a click puts the code in a new cell
   below, so that the notebook records it. Whether that cell runs, or is only
