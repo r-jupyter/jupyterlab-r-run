@@ -40,6 +40,29 @@ A kernel writes links only for frontends that announced `r-jupyter.run`, with th
 [frontend capabilities protocol](https://github.com/r-jupyter/hera/blob/main/PROTOCOL.md):
 elsewhere, a browser doesn't know what to do with them.
 
+## Links without a token
+
+The kernel can make outputs whose links have no token, such as the data of an
+error, which another extension shows. It then gives their tokens apart: while the
+cell runs, it opens a comm to the target `r-jupyter.run`, which the frontend
+registers, and closes it at once:
+
+```json
+{
+  "version": 1,
+  "links": [
+    {
+      "code": "rlang::last_trace()",
+      "token": "0123456789abcdef0123456789abcdef"
+    }
+  ]
+}
+```
+
+They are for links with exactly this code, in the outputs of the cell whose
+request is the parent of the message, and replace those of its previous run. The
+frontend doesn't save them: once the page reloads, these links only insert.
+
 ## A click
 
 The frontend inserts the code in a new cell, below the output's. If the link has a
@@ -71,6 +94,9 @@ Anything but `"run": true` is a no. So is a comm closed without data, as kernels
 with a target they don't know: R hasn't loaded jupyter.run, for example.
 
 A kernel that is busy answers once it is done, as it runs the cells that wait.
+
+A frontend can ask before a click too, to show what it would do: asking changes
+nothing.
 
 In a console, there is no cell to insert: the code runs as if typed, or is put at
 the prompt.

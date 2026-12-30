@@ -35,7 +35,14 @@ const CODE: Record<string, Record<string, string>> = {
     link: 'link("print(\'ran\', 6 * 7)")',
     slow: 'import time; time.sleep(3)',
     saved: `HTML('<a href="x-r-run:print(6 * 7)#${SAVED}">saved</a>')`,
-    cli: 'HTML(\'<a href="x-r-run:print(6 * 7)">cli</a>\')'
+    cli: 'HTML(\'<a href="x-r-run:print(6 * 7)">cli</a>\')',
+    offer: [
+      'from comm import create_comm',
+      '_links["a" * 32] = "print(6 * 7)"',
+      'create_comm(target_name="r-jupyter.run", data={"version": 1,',
+      '    "links": [{"code": "print(6 * 7)", "token": "a" * 32}]}).close()',
+      'HTML(\'<a href="x-r-run:print(6 * 7)">offer</a>\')'
+    ].join('\n')
   },
   xr: {
     setup: [
@@ -45,7 +52,14 @@ const CODE: Record<string, Record<string, string>> = {
     link: 'run_link("cat(\'ran\', 6 * 7)")',
     slow: 'Sys.sleep(3)',
     saved: `html('<a href="x-r-run:print(6 * 7)#${SAVED}">saved</a>')`,
-    cli: 'html(\'<a href="x-r-run:print(6 * 7)">cli</a>\')'
+    cli: 'html(\'<a href="x-r-run:print(6 * 7)">cli</a>\')',
+    offer: [
+      'comm <- hera::comm_new("r-jupyter.run")',
+      'comm$open(list(version = 1L, links = list(list(code = "print(6 * 7)",',
+      '  token = jupyter.run:::link_token("print(6 * 7)")))))',
+      'comm$close()',
+      'html(\'<a href="x-r-run:print(6 * 7)">offer</a>\')'
+    ].join('\n')
   }
 };
 const code = CODE[KERNEL];
@@ -167,5 +181,27 @@ test.describe('run links', () => {
     await expect(panel.locator('.jp-CodeConsole-promptCell')).toContainText(
       'print(6 * 7)'
     );
+  });
+
+  test('the kernel gives a token to the links of one cell', async ({
+    page
+  }) => {
+    // The same code in another cell's output has none.
+    await notebook(page, code.offer, code.cli);
+    await links(page).last().hover();
+    await expect(links(page).last()).toHaveAttribute(
+      'title',
+      'Insert in a new cell, without running:\nprint(6 * 7)'
+    );
+    await links(page).first().hover();
+    await expect(links(page).first()).toHaveAttribute(
+      'title',
+      'Run in a new cell:\nprint(6 * 7)'
+    );
+    expect((await cellTexts(page)).length).toBe(3);
+    await links(page).first().click();
+    await expect(
+      page.locator('.jp-Cell').nth(2).locator('.jp-OutputArea')
+    ).toContainText('42');
   });
 });

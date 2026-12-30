@@ -1,4 +1,4 @@
-import { onLinkClick } from '../clicks';
+import { onLinkClick, onLinkHover } from '../clicks';
 
 const run = jest.fn();
 onLinkClick(document, run);
@@ -47,5 +47,31 @@ describe('onLinkClick', () => {
     expect(click('#web').defaultPrevented).toBe(false);
     expect(click('#outside').defaultPrevented).toBe(false);
     expect(run).not.toHaveBeenCalled();
+  });
+});
+
+describe('onLinkHover', () => {
+  it('shows the code, then what a click does, and asks once', async () => {
+    document.body.innerHTML = `<div class="jp-OutputArea">
+      <a href="x-r-run:f()"><code>f</code></a></div>`;
+    let answer: (what: string) => void = () => undefined;
+    const describeLink = jest.fn(
+      () => new Promise<string>(resolve => (answer = resolve))
+    );
+    onLinkHover(document, describeLink);
+    const link = document.querySelector('a')!;
+    const over = () =>
+      link.firstElementChild!.dispatchEvent(
+        new MouseEvent('mouseover', { bubbles: true })
+      );
+    over();
+    over();
+    expect(describeLink).toHaveBeenCalledTimes(1);
+    expect(link.title).toBe('f()');
+    answer('Run in a new cell:');
+    await new Promise(resolve => setTimeout(resolve));
+    expect(link.title).toBe('Run in a new cell:\nf()');
+    over();
+    expect(describeLink).toHaveBeenCalledTimes(2);
   });
 });

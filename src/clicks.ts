@@ -43,3 +43,36 @@ export function onLinkClick(
   // The middle button.
   root.addEventListener('auxclick', handle, true);
 }
+
+/**
+ * Shows what a click on a link does, when the pointer or the focus comes on it:
+ * the code, and before it what `describe` says, once it is known. While it
+ * isn't, as when the kernel is busy, coming back doesn't ask again.
+ */
+export function onLinkHover(
+  root: Document,
+  describe: (anchor: HTMLAnchorElement, link: IRunLink) => Promise<string>
+): void {
+  const pending = new WeakSet<HTMLAnchorElement>();
+  const handle = (event: Event) => {
+    const found = linkAt(event.target);
+    if (!found?.link || pending.has(found.anchor)) {
+      return;
+    }
+    const { anchor, link } = found;
+    // Moving inside the link isn't coming on it.
+    const from = (event as MouseEvent | FocusEvent).relatedTarget;
+    if (from instanceof Node && anchor.contains(from)) {
+      return;
+    }
+    anchor.title = link.code;
+    pending.add(anchor);
+    void describe(anchor, link)
+      .then(what => {
+        anchor.title = `${what}\n${link.code}`;
+      })
+      .finally(() => pending.delete(anchor));
+  };
+  root.addEventListener('mouseover', handle, true);
+  root.addEventListener('focusin', handle, true);
+}

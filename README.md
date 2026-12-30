@@ -21,7 +21,13 @@ run_link("summary(cars)")
 - **Any other link only inserts the cell**, such as one in a notebook that was
   saved, or that someone else shared: read the code, then run it yourself.
 
+When the pointer is on a link, it says which of the two a click does, with the code.
+
 In a console, the code runs as if typed, or is put at the prompt.
+
+The code that an error says to run, such as `{.run usethis::create_project()}` with
+cli, is a link too, in the panels of
+[jupyterlab-r-errors](https://github.com/r-jupyter/jupyterlab-r-errors).
 
 Links are in HTML outputs. cli's `{.run}` links, in text, are not turned on:
 JupyterLab, and what reads saved notebooks, would show their escape codes.
