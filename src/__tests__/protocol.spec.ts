@@ -1,0 +1,45 @@
+import { parseAnswer, parseLink } from '../protocol';
+
+const TOKEN = '0123456789abcdef0123456789abcdef';
+
+describe('parseLink', () => {
+  it("reads cli's links, which have no token", () => {
+    expect(parseLink('x-r-run:rlang::last_trace()')).toEqual({
+      code: 'rlang::last_trace()',
+      token: null
+    });
+  });
+
+  it('reads the token', () => {
+    expect(parseLink(`x-r-run:f(1)#${TOKEN}`)).toEqual({
+      code: 'f(1)',
+      token: TOKEN
+    });
+  });
+
+  it('leaves the code as it is', () => {
+    expect(parseLink('x-r-run:f("#a") %in% x # b')).toEqual({
+      code: 'f("#a") %in% x # b',
+      token: null
+    });
+    expect(parseLink(`x-r-run:f("#a%20")\ng()#${TOKEN}`)).toEqual({
+      code: 'f("#a%20")\ng()',
+      token: TOKEN
+    });
+  });
+
+  it('ignores other links, and links without code', () => {
+    expect(parseLink('https://example.com')).toBeNull();
+    expect(parseLink('x-r-run:')).toBeNull();
+    expect(parseLink(`x-r-run:#${TOKEN}`)).toBeNull();
+  });
+});
+
+describe('parseAnswer', () => {
+  it('is a yes only when the kernel says so', () => {
+    expect(parseAnswer({ run: true })).toBe(true);
+    for (const data of [undefined, null, {}, { run: false }, { run: 'yes' }]) {
+      expect(parseAnswer(data)).toBe(false);
+    }
+  });
+});
