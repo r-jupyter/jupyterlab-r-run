@@ -18,6 +18,12 @@ export interface IRunLink {
   token: string | null;
 }
 
+/** A link that the kernel gives apart from the output. */
+export interface IOfferedLink extends IRunLink {
+  /** The text to make a link of. Without it, the output has the link. */
+  text?: string;
+}
+
 /**
  * Reads the URL of a link: `x-r-run:<code>`, as cli writes it, or
  * `x-r-run:<code>#<token>`. The code is as is, not percent-encoded, and can
@@ -46,15 +52,21 @@ export function parseAnswer(data: unknown): boolean {
  * The links of a comm that the kernel opens, with their tokens, or null when it
  * isn't one that this frontend reads.
  */
-export function parseOffer(data: unknown): IRunLink[] | null {
+export function parseOffer(data: unknown): IOfferedLink[] | null {
   const offer = data as { version?: unknown; links?: unknown } | null;
   if (offer?.version !== PROTOCOL_VERSION || !Array.isArray(offer.links)) {
     return null;
   }
-  return offer.links.filter(
-    link =>
-      typeof link?.code === 'string' &&
-      typeof link.token === 'string' &&
-      TOKEN.test(link.token)
-  );
+  return offer.links
+    .filter(
+      link =>
+        typeof link?.code === 'string' &&
+        typeof link.token === 'string' &&
+        TOKEN.test(link.token)
+    )
+    .map(({ code, token, text }) =>
+      typeof text === 'string' && text.trim()
+        ? { code, token, text }
+        : { code, token }
+    );
 }

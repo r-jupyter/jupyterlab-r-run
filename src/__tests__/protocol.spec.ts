@@ -52,6 +52,20 @@ describe('parseOffer', () => {
     ).toEqual([link]);
   });
 
+  it('reads the text of a link, if any', () => {
+    const link = { code: 'f()', token: TOKEN };
+    expect(
+      parseOffer({
+        version: 1,
+        links: [
+          { ...link, text: 'run' },
+          { ...link, text: ' ' },
+          { ...link, text: 1 }
+        ]
+      })
+    ).toEqual([{ ...link, text: 'run' }, link, link]);
+  });
+
   it('ignores other data', () => {
     for (const data of [undefined, null, {}, { version: 2, links: [] }]) {
       expect(parseOffer(data)).toBeNull();

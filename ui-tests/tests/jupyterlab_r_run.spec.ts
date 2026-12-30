@@ -42,10 +42,28 @@ const CODE: Record<string, Record<string, string>> = {
       'create_comm(target_name="r-jupyter.run", data={"version": 1,',
       '    "links": [{"code": "print(6 * 7)", "token": "a" * 32}]}).close()',
       'HTML(\'<a href="x-r-run:print(6 * 7)">offer</a>\')'
-    ].join('\n')
+    ].join('\n'),
+    text: [
+      'import time',
+      'from comm import create_comm',
+      '_links["b" * 32] = "print(6 * 7)"',
+      'offer = lambda text: create_comm(target_name="r-jupyter.run", data={',
+      '    "version": 1, "links": [{"code": "print(6 * 7)",',
+      '    "token": "b" * 32, "text": text}]}).close()',
+      'offer("`print(6 * 7)`")',
+      'for i in range(6):',
+      '    print("line", i, "Run `\\x1b[34mprint(6 * 7)\\x1b[39m` now", flush=True)',
+      '    time.sleep(0.3)',
+      'print("Or `the\\n  answer`", flush=True)',
+      'time.sleep(0.3)',
+      'offer("`the answer`")'
+    ].join('\n'),
+    plain: 'print("Run `print(6 * 7)` now")'
   },
   xr: {
     setup: [
+      // cli reads its options once, at its first message.
+      'cli::cli_text("Before")',
       'library(jupyter.run)',
       'html <- function(x) hera::display_data(list("text/html" = x))'
     ].join('\n'),
@@ -59,7 +77,16 @@ const CODE: Record<string, Record<string, string>> = {
       '  token = jupyter.run:::link_token("print(6 * 7)")))))',
       'comm$close()',
       'html(\'<a href="x-r-run:print(6 * 7)">offer</a>\')'
-    ].join('\n')
+    ].join('\n'),
+    text: [
+      'options(cli.num_colors = 256L)',
+      'for (i in 0:5) {',
+      '  cli::cli_text("line {i} Run {.run print(6 * 7)} now")',
+      '  Sys.sleep(0.3)',
+      '}',
+      'cli::cli_text("Or {.run [the answer](print(6 * 7))}")'
+    ].join('\n'),
+    plain: 'cat("Run `print(6 * 7)` now\\n")'
   }
 };
 const code = CODE[KERNEL];
@@ -195,6 +222,44 @@ test.describe('run links', () => {
     await expect(panel.locator('.jp-CodeConsole-promptCell')).toContainText(
       'print(6 * 7)'
     );
+  });
+
+  test('text becomes links while the cell runs, and is saved as text', async ({
+    page
+  }) => {
+    await notebook(page, code.text);
+    const output = page.locator('.jp-Cell').nth(1).locator('.jp-OutputArea');
+    const numbered = output.locator('a', { hasText: 'print(6 * 7)' });
+    await expect(numbered).toHaveCount(6);
+    // JupyterLab didn't lose or repeat text.
+    const text = (await output.innerText()).match(/line \d Run `.*?` now/g);
+    expect(text).toEqual(
+      [0, 1, 2, 3, 4, 5].map(i => `line ${i} Run \`print(6 * 7)\` now`)
+    );
+    const answer = output.locator('a', { hasText: 'answer' });
+    await answer.hover();
+    await expect(answer).toHaveAttribute(
+      'title',
+      'Run in a new cell:\nprint(6 * 7)'
+    );
+    const saved = await page.evaluate(() => {
+      const panel = window.jupyterapp.shell.currentWidget as any;
+      return JSON.stringify(panel.content.model.toJSON().cells[1].outputs);
+    });
+    expect(saved).toContain('print(6 * 7)');
+    expect(saved).not.toMatch(/x-r-run|<a|\\u001b\]/);
+
+    await answer.click();
+    await expect(
+      page.locator('.jp-Cell').nth(2).locator('.jp-OutputArea')
+    ).toContainText('42');
+
+    // Another run of the cell, which gives no link.
+    await setSource(page, 1, code.plain);
+    await page.notebook.runCell(1, true);
+    await expect(output).toContainText('Run `print(6 * 7)` now');
+    await page.waitForTimeout(500);
+    await expect(output.locator('a')).toHaveCount(0);
   });
 
   test('the kernel gives a token to the links of one cell', async ({
