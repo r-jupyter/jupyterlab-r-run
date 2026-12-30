@@ -14,7 +14,9 @@ extension template (`.copier-answers.yml`), through jupyterlab-r-variables.
 - `src/protocol.ts`: the parsing of links and of the kernel's answer.
 - `src/clicks.ts`: the clicks on links in outputs, and what shows on hover, with
   listeners on the page.
-- `src/offers.ts`: the tokens the kernel gives for links that have none, by cell.
+- `src/offers.ts`: what the kernel gives by cell: the tokens of links that have none,
+  and the texts to make links of.
+- `src/text.ts`: makes links in text outputs, each time JupyterLab writes them.
 - `src/ask.ts`: asks the kernel whether it made a link.
 - `src/insert.ts`: the new cell of a notebook, or the prompt of a console.
 - `src/capabilities.ts`: tells kernels that the frontend speaks the protocol. The
@@ -35,6 +37,7 @@ with the Python kernel playing the R package's part, or with R through
 - The cell is inserted at once, without waiting for the kernel. It doesn't run if
   it changed before the answer.
 - The browser never follows a run link.
+- Links in text change the page, never the output's model: what is saved has none.
 - Read the `href` attribute, not the property, which the browser rewrites.
 - The protocol is PROTOCOL.md, here: a change that an older side would
   misunderstand gets a new version (`PROTOCOL_VERSIONS` in `src/protocol.ts`), and

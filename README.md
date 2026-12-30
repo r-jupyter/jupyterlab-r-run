@@ -29,8 +29,9 @@ The code that an error says to run, such as `{.run usethis::create_project()}` w
 cli, is a link too, in the panels of
 [jupyterlab-r-errors](https://github.com/r-jupyter/jupyterlab-r-errors).
 
-Links are in HTML outputs. cli's `{.run}` links, in text, are not turned on:
-JupyterLab, and what reads saved notebooks, would show their escape codes.
+So is the code of cli's messages, such as
+`cli::cli_inform("Run {.run usethis::use_git()}.")`. The output is only text, and is
+saved as such: once the page reloads, it has no link until the cell runs again.
 
 ## Install
 

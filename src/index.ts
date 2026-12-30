@@ -15,6 +15,7 @@ import { insertInConsole, insertInNotebook } from './insert';
 import { Offers } from './offers';
 import type { IRunLink } from './protocol';
 import { COMM_TARGET, PROTOCOL_VERSIONS, parseOffer } from './protocol';
+import { Watcher, linkTexts } from './text';
 
 const plugin: JupyterFrontEndPlugin<void> = {
   id: '@r-jupyter/jupyterlab-run:plugin',
@@ -29,7 +30,8 @@ const plugin: JupyterFrontEndPlugin<void> = {
     const announcer = new CapabilityAnnouncer({
       [COMM_TARGET]: { protocols: PROTOCOL_VERSIONS }
     });
-    // The kernel gives tokens to links that have none, for the cell that runs.
+    // For the cell that runs, the kernel gives tokens to links that have none, and
+    // texts to make links of.
     const offers = new Offers();
     const registered = new WeakSet<Kernel.IKernelConnection>();
     const register = (sessionContext: ISessionContext) => {
@@ -41,9 +43,13 @@ const plugin: JupyterFrontEndPlugin<void> = {
       kernel.registerCommTarget(COMM_TARGET, (_, msg) => {
         const links = parseOffer(msg.content.data);
         const parent = msg.parent_header as { msg_id?: string };
-        const cell = parent.msg_id ? running(parent.msg_id) : undefined;
-        if (links && cell) {
-          offers.set(cell.model, links);
+        const run = parent.msg_id;
+        const cell = run ? running(run) : undefined;
+        if (run && links && cell) {
+          offers.add(cell.model, run, links);
+          if (links.some(link => link.text !== undefined)) {
+            showTexts(cell, run);
+          }
         }
       });
     };
@@ -68,12 +74,35 @@ const plugin: JupyterFrontEndPlugin<void> = {
     };
 
     /** The cell whose code runs as this request. */
-    const running = (request: string): Cell | undefined =>
+    const running = (request: string): CodeCell | undefined =>
       cells().find(
         cell =>
-          cell.model.type === 'code' &&
-          (cell as CodeCell).outputArea.future?.msg.header.msg_id === request
-      );
+          cell.model.type === 'code' && runOf(cell as CodeCell) === request
+      ) as CodeCell | undefined;
+
+    /** The request that ran a cell last. */
+    const runOf = (cell: CodeCell): string | undefined =>
+      cell.outputArea.future?.msg.header.msg_id;
+
+    // The text can come before or after its link, and JupyterLab writes it again
+    // when more comes: links are made each time, until the cell runs again.
+    const watched = new WeakMap<Cell, string>();
+    const showTexts = (cell: CodeCell, run: string) => {
+      const { node } = cell.outputArea;
+      const update = () => {
+        if (cell.isDisposed || runOf(cell) !== run) {
+          return false;
+        }
+        linkTexts(node, offers.texts(cell.model, run));
+        return true;
+      };
+      if (watched.get(cell) !== run) {
+        watched.set(cell, run);
+        new Watcher(node, update);
+      } else {
+        update();
+      }
+    };
 
     // In a page, one connection per kernel handles comms: a console opened on a
     // notebook's kernel asks through the notebook's.

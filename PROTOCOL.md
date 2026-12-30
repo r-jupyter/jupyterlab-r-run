@@ -23,7 +23,7 @@ Python notebook with a few lines over `comm` (see the tests in `ui-tests/`).
 
 ## Links
 
-A link is an `<a>` in an HTML output, whose `href` is:
+A link is an `<a>` in an output, whose `href` is:
 
 ```
 x-r-run:<code>
@@ -60,8 +60,33 @@ registers, and closes it at once:
 ```
 
 They are for links with exactly this code, in the outputs of the cell whose
-request is the parent of the message, and replace those of its previous run. The
-frontend doesn't save them: once the page reloads, these links only insert.
+request is the parent of the message. Those of several messages of the same run add
+up, and a new run of the cell forgets them. The frontend doesn't save them: once
+the page reloads, these links only insert.
+
+## Links in text
+
+Text has no links. The kernel can give them apart, in the same message, with their
+`text` as the output has it, without its colours:
+
+```json
+{
+  "code": "usethis::use_git()",
+  "token": "0123456789abcdef0123456789abcdef",
+  "text": "`usethis::use_git()`"
+}
+```
+
+The frontend makes a link wherever the text outputs of the cell have this text:
+standard output, standard error, and plain text results. The message can come before
+the text or after it.
+
+- Spaces and line breaks are the same, as the text may be wrapped.
+- Backticks around the text aren't part of the link.
+- A text that a run gives with several codes isn't a link.
+
+The output doesn't change, so a saved notebook has the text alone: once the page
+reloads, there is no link.
 
 ## A click
 
