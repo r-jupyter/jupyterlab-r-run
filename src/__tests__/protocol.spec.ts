@@ -1,4 +1,4 @@
-import { parseAnswer, parseLink } from '../protocol';
+import { parseAnswer, parseLink, parseOffer } from '../protocol';
 
 const TOKEN = '0123456789abcdef0123456789abcdef';
 
@@ -40,6 +40,21 @@ describe('parseAnswer', () => {
     expect(parseAnswer({ run: true })).toBe(true);
     for (const data of [undefined, null, {}, { run: false }, { run: 'yes' }]) {
       expect(parseAnswer(data)).toBe(false);
+    }
+  });
+});
+
+describe('parseOffer', () => {
+  it('reads links that have a token', () => {
+    const link = { code: 'f()', token: TOKEN };
+    expect(
+      parseOffer({ version: 1, links: [link, { code: 'g()' }, null, 1] })
+    ).toEqual([link]);
+  });
+
+  it('ignores other data', () => {
+    for (const data of [undefined, null, {}, { version: 2, links: [] }]) {
+      expect(parseOffer(data)).toBeNull();
     }
   });
 });

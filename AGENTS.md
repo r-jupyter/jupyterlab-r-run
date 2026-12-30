@@ -12,7 +12,9 @@ speaks the protocol of [PROTOCOL.md](PROTOCOL.md). Created from the JupyterLab
 extension template (`.copier-answers.yml`), through jupyterlab-r-variables.
 
 - `src/protocol.ts`: the parsing of links and of the kernel's answer.
-- `src/clicks.ts`: the clicks on links in outputs, with one listener on the page.
+- `src/clicks.ts`: the clicks on links in outputs, and what shows on hover, with
+  listeners on the page.
+- `src/offers.ts`: the tokens the kernel gives for links that have none, by cell.
 - `src/ask.ts`: asks the kernel whether it made a link.
 - `src/insert.ts`: the new cell of a notebook, or the prompt of a console.
 - `src/capabilities.ts`: tells kernels that the frontend speaks the protocol. The

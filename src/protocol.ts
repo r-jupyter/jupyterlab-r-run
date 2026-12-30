@@ -10,6 +10,8 @@ export const PROTOCOL_VERSIONS = [PROTOCOL_VERSION];
 /** The start of a link's URL, which is cli's. */
 export const SCHEME = 'x-r-run:';
 
+const TOKEN = /^[0-9a-f]{32,128}$/;
+
 /** The code of a link, and the token of the session that made it, if any. */
 export interface IRunLink {
   code: string;
@@ -37,5 +39,22 @@ export function parseAnswer(data: unknown): boolean {
     typeof data === 'object' &&
     data !== null &&
     (data as { run?: unknown }).run === true
+  );
+}
+
+/**
+ * The links of a comm that the kernel opens, with their tokens, or null when it
+ * isn't one that this frontend reads.
+ */
+export function parseOffer(data: unknown): IRunLink[] | null {
+  const offer = data as { version?: unknown; links?: unknown } | null;
+  if (offer?.version !== PROTOCOL_VERSION || !Array.isArray(offer.links)) {
+    return null;
+  }
+  return offer.links.filter(
+    link =>
+      typeof link?.code === 'string' &&
+      typeof link.token === 'string' &&
+      TOKEN.test(link.token)
   );
 }
