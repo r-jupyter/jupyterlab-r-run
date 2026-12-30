@@ -50,16 +50,30 @@ const CODE: Record<string, Record<string, string>> = {
 };
 const code = CODE[KERNEL];
 
+/**
+ * Sets the code of a cell. Galata types it, and the editor's own indentation
+ * then changes code of several lines.
+ */
+const setSource = (page: IJupyterLabPageFixture, index: number, code: string) =>
+  page.evaluate(
+    ({ index, code }) => {
+      const panel = window.jupyterapp.shell.currentWidget as any;
+      panel.content.widgets[index].model.sharedModel.setSource(code);
+    },
+    { index, code }
+  );
+
 /** A notebook with these cells, which ran. */
 async function notebook(
   page: IJupyterLabPageFixture,
   ...cells: string[]
 ): Promise<void> {
   await page.notebook.createNew(undefined, { kernel: KERNEL });
-  await page.notebook.setCell(0, 'code', code.setup);
+  await setSource(page, 0, code.setup);
   await page.notebook.runCell(0, true);
   for (const [i, cell] of cells.entries()) {
-    await page.notebook.addCell('code', cell);
+    await page.notebook.addCell('code', '');
+    await setSource(page, i + 1, cell);
     await page.notebook.runCell(i + 1, true);
   }
 }
