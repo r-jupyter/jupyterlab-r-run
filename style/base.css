@@ -1,0 +1,14 @@
+/* A link that runs code, rather than one that leaves the notebook. */
+.jp-OutputArea a[href^='x-r-run:'] {
+  cursor: pointer;
+  text-decoration: underline dotted;
+  text-underline-offset: 0.2em;
+}
+
+.jp-OutputArea a[href^='x-r-run:']:hover {
+  text-decoration-style: solid;
+}
+
+.jp-OutputArea a[href^='x-r-run:'] code {
+  color: inherit;
+}

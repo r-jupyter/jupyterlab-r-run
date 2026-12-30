@@ -1,47 +1,41 @@
 # jupyterlab-r-run
 
-A JupyterLab extension that makes code in outputs clickable, for R in the
-[xeus-r](https://github.com/jupyter-xeus/xeus-r) kernel. It handles clicks
-on cli's `x-r-run:` links, such as `jupyter_sitrep()` in the startup message
-of [`library(jupyter)`](https://github.com/r-jupyter/jupyter), or
-`rlang::last_trace()` in rlang's errors.
+A JupyterLab extension that makes code in outputs clickable, starting with R in
+the [xeus-r](https://github.com/jupyter-xeus/xeus-r) kernel. A click puts the code
+in a new cell below, so that the notebook shows what ran, and keeps it.
 
 > [!NOTE]
-> This repository holds the anticipated design. There is no code yet. The
-> design and its open options are in
+> An experiment, discussed in
 > [r-jupyter/roadmap#16](https://github.com/r-jupyter/roadmap/issues/16).
 
-You need both:
+## Use
 
-- **jupyterlab-r-run**, this extension, where JupyterLab runs;
-- [**jupyter.run**](https://github.com/r-jupyter/jupyter.run), the R
-  package, where the kernel runs.
+With the R package [jupyter.run](https://github.com/r-jupyter/jupyter.run):
 
-## Anticipated design
+```r
+library(jupyter.run)
+run_link("summary(cars)")
+```
 
-- **Announce `r-jupyter.run`** to kernels, by the
-  [frontend capabilities protocol](https://github.com/r-jupyter/hera/blob/main/PROTOCOL.md),
-  so that R turns on cli's run links only when something handles them.
-- **Show what runs.** In a notebook, a click puts the code in a new cell
-  below, so that the notebook records it. Whether that cell runs, or is only
-  inserted, depends on trust.
-- **Leave the decision to the user,** rather than fix rules as RStudio and
-  Positron do. How trust is asked and remembered is still open: a dialog,
-  what "always" covers (functions or exact calls), and where the memory
-  lives. See the options in
-  [r-jupyter/roadmap#16](https://github.com/r-jupyter/roadmap/issues/16).
-- **Serve other extensions.**
-  [jupyterlab-r-errors](https://github.com/r-jupyter/jupyterlab-r-errors)
-  would call its command for the `run` spans in errors. It could also open
-  `x-r-help:` and `x-r-vignette:` links, which run no code.
+- **A link that this R session made runs** when it is clicked.
+- **Any other link only inserts the cell**, such as one in a notebook that was
+  saved, or that someone else shared: read the code, then run it yourself.
 
-JupyterLab already removes links of unknown schemes, such as `x-r-run:`,
-from the outputs it doesn't trust.
+In a console, the code runs as if typed, or is put at the prompt.
 
-## Naming
+Links are in HTML outputs. cli's `{.run}` links, in text, are not turned on:
+JupyterLab, and what reads saved notebooks, would show their escape codes.
 
-As other r-jupyter extensions: the repository and PyPI package
-`jupyterlab-r-run`, and the npm package `@r-jupyter/jupyterlab-run`.
+## Install
+
+It is not released yet. See [CONTRIBUTING.md](CONTRIBUTING.md) to build it. It
+needs JupyterLab 4, and xeus-r 1.0.0 or later.
+
+## Other kernels
+
+The extension knows nothing of R but the name of cli's links, `x-r-run:`. Any
+kernel can speak the protocol of [PROTOCOL.md](PROTOCOL.md): the tests in
+`ui-tests/` do it in Python, with a few lines over `comm`.
 
 ## License
 
