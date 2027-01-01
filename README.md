@@ -27,7 +27,7 @@ In a console, the code runs as if typed, or is put at the prompt.
 
 The code that an error says to run, such as `{.run usethis::create_project()}` with
 cli, is a link too, in the panels of
-[jupyterlab-r-errors](https://github.com/r-jupyter/jupyterlab-r-errors).
+[jupyterlab-r-errors](https://github.com/r-jupyter/jupyterlab-r-errors) 0.2.0 or later.
 
 So is the code of cli's messages, such as
 `cli::cli_inform("Run {.run usethis::use_git()}.")`. The output is only text, and is
@@ -35,8 +35,10 @@ saved as such: once the page reloads, it has no link until the cell runs again.
 
 ## Install
 
-It is not released yet. See [CONTRIBUTING.md](CONTRIBUTING.md) to build it. It
-needs JupyterLab 4, and xeus-r 1.0.0 or later.
+It needs JupyterLab 4, and xeus-r 1.0.0 or later. Each
+[release](https://github.com/r-jupyter/jupyterlab-r-run/releases) has a wheel, which
+pip installs where JupyterLab runs. See [CONTRIBUTING.md](CONTRIBUTING.md) to build it
+from source.
 
 ## Other kernels
 
