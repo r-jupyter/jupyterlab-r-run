@@ -4,10 +4,6 @@ A JupyterLab extension that makes code in outputs clickable, starting with R in
 the [xeus-r](https://github.com/jupyter-xeus/xeus-r) kernel. A click puts the code
 in a new cell below, so that the notebook shows what ran, and keeps it.
 
-> [!NOTE]
-> An experiment, discussed in
-> [r-jupyter/roadmap#16](https://github.com/r-jupyter/roadmap/issues/16).
-
 ## Use
 
 With the R package [jupyter.run](https://github.com/r-jupyter/jupyter.run):
