@@ -31,10 +31,23 @@ saved as such: once the page reloads, it has no link until the cell runs again.
 
 ## Install
 
-It needs JupyterLab 4, and xeus-r 1.0.0 or later. Each
-[release](https://github.com/r-jupyter/jupyterlab-r-run/releases) has a wheel, which
-pip installs where JupyterLab runs. See [CONTRIBUTING.md](CONTRIBUTING.md) to build it
-from source.
+From conda-forge, which brings the xeus-r kernel with it. With
+[Pixi](https://pixi.sh), in a project that uses conda-forge:
+
+```sh
+pixi add jupyterlab jupyterlab-r-run
+```
+
+or with conda or mamba:
+
+```sh
+conda install -c conda-forge jupyterlab jupyterlab-r-run
+```
+
+It needs JupyterLab 4, and xeus-r 1.0.0 or later. From R, the links come from the R
+package [jupyter.run](https://github.com/r-jupyter/jupyter.run), which is installed
+separately: `r-jupyter.run` on conda-forge. To install the extension from source, see
+[CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## Other kernels
 
