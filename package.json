@@ -1,6 +1,6 @@
 {
     "name": "@r-jupyter/jupyterlab-run",
-    "version": "0.0.0",
+    "version": "0.1.0",
     "description": "JupyterLab extension that runs the code of links in outputs, starting with R in the xeus-r kernel",
     "keywords": [
         "jupyter",
